@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>AI企画秘書（最小版）</title>
+</head>
+<body>
+
+<h2>🎤 AI企画秘書</h2>
+
+<button onclick="startRecognition()">音声入力スタート</button>
+
+<p><strong>入力内容：</strong></p>
+<p id="inputText"></p>
+
+<p><strong>AIの企画：</strong></p>
+<pre id="output"></pre>
+
+<script>
+let recognition;
+
+function startRecognition() {
+  recognition = new webkitSpeechRecognition();
+  recognition.lang = 'ja-JP';
+  recognition.start();
+
+  recognition.onresult = async function(event) {
+    const text = event.results[0][0].transcript;
+    document.getElementById("inputText").innerText = text;
+
+    const result = await fetch("https://script.google.com/macros/s/AKfycbzl_A_IaJSQhRXZ3AQNk9TlrE3Q-d6ZrLj8x-EkKNlG4AUjM0-PLqSpIXaN0wUZnXrc/exec", {
+      method: "POST",
+      body: JSON.stringify({ text: text })
+    });
+
+    const data = await result.text();
+    document.getElementById("output").innerText = data;
+  };
+}
+</script>
+
+</body>
+</html>
